@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Festival</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Festival">
+    <style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pink-100 to-purple-200 min-h-screen font-sans">
+    <div class="max-w-md mx-auto p-6 flex flex-col min-h-screen">
+        <!-- Header -->
+        <header class="text-center mb-8 pt-8">
+            <h1 class="text-3xl font-bold text-purple-800">Festival ❤️</h1>
+            <p class="text-purple-600 mt-2">La tua musica preferita</p>
+        </header>
+
+        <!-- Player Card -->
+        <div class="glass rounded-3xl p-8 shadow-xl mb-8 flex flex-col items-center">
+            <div id="album-art" class="w-64 h-64 bg-purple-300 rounded-2xl mb-6 shadow-inner flex items-center justify-center overflow-hidden">
+                <i data-lucide="music" class="w-24 h-24 text-purple-500"></i>
+            </div>
+            
+            <div class="text-center mb-6">
+                <h2 id="track-title" class="text-2xl font-semibold text-gray-800">Seleziona una traccia</h2>
+                <p id="track-artist" class="text-gray-500">Pronta per l'ascolto</p>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full mb-6">
+                <input type="range" id="progress" value="0" min="0" max="100" class="w-full h-2 bg-purple-200 rounded-lg appearance-none cursor-pointer accent-purple-600">
+                <div class="flex justify-between text-xs text-gray-400 mt-2">
+                    <span id="current-time">0:00</span>
+                    <span id="duration">0:00</span>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex items-center space-x-8">
+                <button id="prev-btn" class="text-purple-600 hover:text-purple-800 transition">
+                    <i data-lucide="skip-back" class="w-8 h-8"></i>
+                </button>
+                <button id="play-btn" class="bg-purple-600 text-white p-4 rounded-full shadow-lg hover:bg-purple-700 transition">
+                    <i data-lucide="play" id="play-icon" class="w-10 h-10"></i>
+                </button>
+                <button id="next-btn" class="text-purple-600 hover:text-purple-800 transition">
+                    <i data-lucide="skip-forward" class="w-8 h-8"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Track List -->
+        <div class="flex-grow">
+            <div class="flex justify-between items-center mb-4 px-2">
+                <h3 class="text-lg font-semibold text-purple-800">Le tue tracce</h3>
+                <label class="cursor-pointer bg-purple-200 p-2 rounded-full hover:bg-purple-300 transition">
+                    <i data-lucide="plus" class="w-5 h-5 text-purple-600"></i>
+                    <input type="file" id="file-input" class="hidden" accept="audio/*">
+                </label>
+            </div>
+            <div id="track-list" class="space-y-3">
+                <!-- Tracks will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Footer / Instructions -->
+        <footer class="mt-8 text-center text-xs text-purple-500 pb-4">
+            Aggiungi questa pagina alla schermata Home per usarla come un'app!
+        </footer>
+    </div>
+
+    <audio id="audio-player"></audio>
+
+    <script>
+        // Track data updated with Dropbox links
+        const tracks = [
+            {
+                title: "Cheri Cheri Lady",
+                artist: "Modern Talking",
+                url: "https://www.dropbox.com/scl/fi/s7xpay9ltgojgdb3t33h7/Cheri-Cheri-Lady.mp3?rlkey=ww6hwrddz6ksdommxzv7a0851&st=1j7koc05&raw=1",
+                cover: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=400&h=400&fit=crop"
+            },
+            {
+                title: "Brother Louie",
+                artist: "Modern Talking",
+                url: "https://www.dropbox.com/scl/fi/eb9n5zzi2ggs8mi6mdb25/Brother-Louie.mp3?rlkey=kefil7s2ljqznjeozmhz8ee7d&st=tgsfxwve&raw=1",
+                cover: "https://images.unsplash.com/photo-1493225255756-d9584f8606e9?w=400&h=400&fit=crop"
+            },
+            {
+                title: "Billie Jean",
+                artist: "Michael Jackson",
+                url: "https://www.dropbox.com/scl/fi/wb3m2sgb3sdv14ua08o27/Billie-Jean.mp3?rlkey=2bkmf5pj350w5zj62k2r3wjt1&st=kxx35ri4&raw=1",
+                cover: "https://images.unsplash.com/photo-1514525253344-99a39396d121?w=400&h=400&fit=crop"
+            },
+            {
+                title: "Beat It",
+                artist: "Michael Jackson",
+                url: "https://www.dropbox.com/scl/fi/erpl7izroneokwkcagtlb/Beat-It.mp3?rlkey=sibhtfey7nonh9k1rhzep3zip&st=jgo1i32q&raw=1",
+                cover: "https://images.unsplash.com/photo-1459749411177-042180ce673c?w=400&h=400&fit=crop"
+            },
+            {
+                title: "Everybody Wants to Rule the World",
+                artist: "Tears For Fears",
+                url: "https://www.dropbox.com/scl/fi/f1afex91bkuzngajfaqez/Everybody-Wants-To-Rule-The-World.mp3?rlkey=kuupgq2bw9q6nv21fan9cdksk&st=xeg14qgo&raw=1",
+                cover: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=400&h=400&fit=crop"
+            },
+            {
+                title: "Just the Two of Us",
+                artist: "Grover Washington Jr.",
+                url: "https://www.dropbox.com/scl/fi/huaans3enoil4mbbnc54j/Just-the-Two-of-Us.mp3?rlkey=wkxgchf0pwpa196cfgbuyx32z&st=90ce8g2c&raw=1",
+                cover: "https://images.unsplash.com/photo-1429962714451-bb934ecbb4ec?w=400&h=400&fit=crop"
+            },
+            {
+                title: "T.N.T.",
+                artist: "AC/DC",
+                url: "https://www.dropbox.com/scl/fi/nobmiwrn7gltlc61f1qxi/T.N.T..mp3?rlkey=k6dstbmvdhi4ipug6qc09ofmk&st=wgo43de7&raw=1",
+                cover: "https://images.unsplash.com/photo-1526218626217-dc65a29bb444?w=400&h=400&fit=crop"
+            },
+            {
+                title: "September",
+                artist: "Earth, Wind & Fire",
+                url: "https://www.dropbox.com/scl/fi/rt55t6rxldyz06d657j2i/September.mp3?rlkey=0ccs17ch9npxoudjmz7e9xuz6&st=haurf0aa&raw=1",
+                cover: "https://images.unsplash.com/photo-1487180144351-b84603860ca1?w=400&h=400&fit=crop"
+            },
+            {
+                title: "Happy Nation",
+                artist: "Ace of Base",
+                url: "https://www.dropbox.com/scl/fi/kpznivm34nasmcs4y728z/Happy-Nation.mp3?rlkey=h70u69tqlgovbbn4wr6k9jzwi&st=g77c5gvn&raw=1",
+                cover: "https://images.unsplash.com/photo-1453090927415-5f45085b65c0?w=400&h=400&fit=crop"
+            },
+            {
+                title: "All That She Wants",
+                artist: "Ace of Base",
+                url: "https://www.dropbox.com/scl/fi/tg1mo4wu0su0d31oft03v/All-That-She-Wants.mp3?rlkey=oex2913rbysq9l7pgofs1zial&st=t5lsz5w8&raw=1",
+                cover: "https://images.unsplash.com/photo-1510915228340-29c85a43dcfe?w=400&h=400&fit=crop"
+            }
+        ];
+
+        let currentTrackIndex = 0;
+        const audio = document.getElementById('audio-player');
+        const playBtn = document.getElementById('play-btn');
+        const playIcon = document.getElementById('play-icon');
+        const trackTitle = document.getElementById('track-title');
+        const trackArtist = document.getElementById('track-artist');
+        const albumArt = document.getElementById('album-art');
+        const progress = document.getElementById('progress');
+        const currentTimeEl = document.getElementById('current-time');
+        const durationEl = document.getElementById('duration');
+        const trackListEl = document.getElementById('track-list');
+        const fileInput = document.getElementById('file-input');
+
+        function init() {
+            lucide.createIcons();
+            renderTrackList();
+            loadTrack(currentTrackIndex);
+
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const url = URL.createObjectURL(file);
+                    const newTrack = {
+                        title: file.name.replace(/\.[^/.]+$/, ""),
+                        artist: "File Locale",
+                        url: url,
+                        cover: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=400&h=400&fit=crop"
+                    };
+                    tracks.unshift(newTrack);
+                    renderTrackList();
+                    selectTrack(0);
+                }
+            });
+        }
+
+        function renderTrackList() {
+            trackListEl.innerHTML = tracks.map((track, index) => `
+                <div onclick="selectTrack(${index})" class="glass p-4 rounded-2xl flex items-center cursor-pointer hover:bg-white transition shadow-sm">
+                    <div class="w-12 h-12 bg-purple-200 rounded-lg mr-4 flex-shrink-0 overflow-hidden">
+                        <img src="${track.cover}" alt="cover" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex-grow">
+                        <div class="font-medium text-gray-800">${track.title}</div>
+                        <div class="text-sm text-gray-500">${track.artist}</div>
+                    </div>
+                    <i data-lucide="play-circle" class="text-purple-400 w-6 h-6"></i>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function loadTrack(index) {
+            const track = tracks[index];
+            audio.src = track.url;
+            trackTitle.innerText = track.title;
+            trackArtist.innerText = track.artist;
+            albumArt.innerHTML = `<img src="${track.cover}" class="w-full h-full object-cover">`;
+            currentTrackIndex = index;
+            resetProgress();
+        }
+
+        function selectTrack(index) {
+            loadTrack(index);
+            playTrack();
+        }
+
+        function playTrack() {
+            audio.play();
+            updatePlayIcon(true);
+        }
+
+        function pauseTrack() {
+            audio.pause();
+            updatePlayIcon(false);
+        }
+
+        function updatePlayIcon(isPlaying) {
+            playIcon.setAttribute('data-lucide', isPlaying ? 'pause' : 'play');
+            lucide.createIcons();
+        }
+
+        function resetProgress() {
+            progress.value = 0;
+            currentTimeEl.innerText = '0:00';
+        }
+
+        playBtn.addEventListener('click', () => {
+            if (audio.paused) playTrack();
+            else pauseTrack();
+        });
+
+        document.getElementById('prev-btn').addEventListener('click', () => {
+            currentTrackIndex = (currentTrackIndex - 1 + tracks.length) % tracks.length;
+            selectTrack(currentTrackIndex);
+        });
+
+        document.getElementById('next-btn').addEventListener('click', () => {
+            currentTrackIndex = (currentTrackIndex + 1) % tracks.length;
+            selectTrack(currentTrackIndex);
+        });
+
+        audio.addEventListener('timeupdate', () => {
+            if (audio.duration) {
+                const percent = (audio.currentTime / audio.duration) * 100;
+                progress.value = percent;
+                currentTimeEl.innerText = formatTime(audio.currentTime);
+                durationEl.innerText = formatTime(audio.duration);
+            }
+        });
+
+        progress.addEventListener('input', () => {
+            const time = (progress.value / 100) * audio.duration;
+            audio.currentTime = time;
+        });
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        init();
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW registration failed:', err));
+            });
+        }
+    </script>
+</body>
+</html>

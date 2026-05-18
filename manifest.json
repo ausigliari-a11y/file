@@ -1,0 +1,17 @@
+{
+  "name": "Festival",
+  "short_name": "Festival",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#fdf2f8",
+  "theme_color": "#9333ea",
+  "description": "App musicale personalizzata per la mamma.",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3844/3844724.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
